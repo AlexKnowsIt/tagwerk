@@ -3,6 +3,7 @@ import random
 from datetime import date, datetime, timedelta
 from statistics import mean
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q, Sum
 from django.http import HttpResponse, JsonResponse
@@ -800,13 +801,18 @@ def _kalender_zeitraum(request):
     return von, bis
 
 
+def _kalender_zeit(z):
+    """Zeit für FullCalendar in TIME_ZONE. Der Kalender liest nur die Wanduhrzeit (UTC-Coercion)."""
+    return timezone.localtime(z).isoformat(timespec="seconds")
+
+
 def _plan_event(b):
     name = b.kategorie.name
     return {
         "id": str(b.pk),
         "title": f"{name}: {b.titel}" if b.titel else name,
-        "start": b.start.isoformat(),
-        "end": b.ende.isoformat(),
+        "start": _kalender_zeit(b.start),
+        "end": _kalender_zeit(b.ende),
         "color": b.kategorie.farbe,
         "extendedProps": {"kategorie": b.kategorie_id, "titel": b.titel},
     }
@@ -846,6 +852,7 @@ def plan(request):
         "tracking/plan.html",
         {
             "datum": datum,
+            "zeitzone": settings.TIME_ZONE,
             "kategorien": kategorien,
             "faktoren": faktoren,
             "faktoren_art": {f["art"]: f["faktor"] for f in faktoren},
@@ -874,8 +881,8 @@ def plan_ist(request):
         {
             "id": f"ist-{e.pk}",
             "title": e.kategorie.name,
-            "start": e.start.isoformat(),
-            "end": (e.ende or jetzt).isoformat(),
+            "start": _kalender_zeit(e.start),
+            "end": _kalender_zeit(e.ende or jetzt),
             "color": e.kategorie.farbe,
             "editable": False,
             "classNames": ["ist"],

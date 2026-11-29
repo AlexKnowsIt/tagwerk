@@ -302,6 +302,9 @@ Grundlage für Methoden, Befunde und Experiment-Vorlagen ist `docs/forschung.md`
   Zuweisung (Intention-to-treat), als Nebenergebnis ohne Tage mit „nicht eingehalten“ (ohne p).
   Das Ergebnis erscheint erst nach dem Ende. ABAB hat nur zwei zulässige Zuweisungen (ABAB,
   BABA): p ist immer 1 (beide Zuweisungen sind Treffer), die App sagt das offen und beschreibt nur.
+- Kleinstes erreichbares p (`statistik.kleinstes_p`) steht vor dem Start im Formular. Tageweise
+  wird es exakt über die Ränge gezählt, weil der Median Bindungen erzeugt (8 Tage: 0,057, also nie
+  p ≤ 0,05; 10 Tage: 0,048). Erreicht ein Design 0,05 nicht, warnt das Formular.
 - Plan-Faktor (`plan.plan_faktor`): Median Ist/Plan je Kategorie-Art der letzten 28 Tage mit
   mindestens 5 Plantagen; auf der Plan-Seite, als Hinweis „Realistisch: …“ im Planblock-Dialog,
   in der API (GET plan) und im MCP.
@@ -320,6 +323,10 @@ davon abweicht.
 - Seite „Plan“ (`/plan/`): Wochenkalender mit FullCalendar 6 (feste Version, eingecheckt unter static/tracking/vendor), Planblöcke
   per Ziehen anlegen, verschieben, Größe ändern, löschen; Ist-Einträge gestreift daneben.
   Änderungen per `fetch` mit CSRF-Token, der Server validiert mit einem Django-Form.
+  Der Dialog zeigt Start und Ende als Eingabefelder; das ist der Weg ohne Ziehen (Touch,
+  Tastatur), dazu der Knopf „Block planen“. Der Kalender rechnet fest in `settings.TIME_ZONE`
+  (FullCalendar „UTC-Coercion“ ohne Zeitzonen-Plugin): Der Server liefert Ortszeiten, der
+  Browser schickt Wanduhrzeiten ohne Offset zurück, Django liest sie in `TIME_ZONE`.
 - Tagesansicht: je Kategorie-Art geplant gegen erfasst (`plan.py`, reine Funktion, schneidet an
   der Tagesgrenze 04:00 ab). Keine Score-Statistik, daher immer sichtbar.
 - Noch offen: Abweichung als Merkmal für die Auswertung, Soll je Wochentag als Vorlage.
@@ -337,17 +344,16 @@ Ziel: KI-Assistenten (Claude Code, Claude Desktop) bedienen die Zeiterfassung pe
   `EintragForm`, `BewertungForm`, `PlanblockForm`, `services.py`, `merkmale.py`, `auswertung.py`;
   die Seiten-Views und die API teilen sich dieselben Hilfsfunktionen (`_woche_daten`,
   `_muster_kontext`, `_planbloecke`). Endpunkte: `jetzt`, `start`, `stopp`, `messung`,
-  `eintraege` (nachtragen), `tag/<datum>`, `tag/<datum>/bewertung`, `woche/<datum>`, `muster`,
-  `plan` (GET, POST), `plan/<id>` (DELETE).
+  `eintraege` (nachtragen), `eintraege/<id>` (DELETE), `messung/<id>` (DELETE), `tag/<datum>`,
+  `tag/<datum>/bewertung`, `woche/<datum>`, `muster`, `plan` (GET, POST), `plan/<id>` (DELETE).
 - Die Regeln gelten unverändert: Tagesmerkmale erst nach der Bewertung (Score vor Statistik),
   keine überlappenden Einträge, alles nutzergefiltert (fremde IDs: 404), Muster ab `MIN_TAGE`.
 - MCP-Server `mcp_server/server.py` (offizielles Python-SDK `mcp`, FastMCP, Dependency-Group
-  `mcp`, nicht in den Produktionsabhängigkeiten). Zwölf Tools mit deutschen Beschreibungen, die
+  `mcp`, nicht in den Produktionsabhängigkeiten). Tools mit deutschen Beschreibungen, die
   die API per `urllib` aufrufen. stdio ist Standard; `--http` bindet nur an 127.0.0.1.
 - Abweichungen: Das Token erscheint nach dem POST ohne Redirect, damit der Klartext nie in
   Session oder Datenbank landet. Das SDK ist auf `mcp<2` begrenzt (v2 hat FastMCP umbenannt).
   Kein Rate-Limiting (Einzelnutzer hinter Cloudflare Access); Upgrade-Pfad steht in `api.py`.
-- Noch offen: Einträge und Messungen per API löschen (bisher nur in der Oberfläche).
 
 ### Phase 5: Optional
 

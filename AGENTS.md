@@ -134,8 +134,5 @@ Bewährtes Vorgehen in diesem Projekt:
   Korrelationen, Mehrfachmodell, Selbstexperimente, Plan vs. Ist mit
   Plan-Faktor, API und MCP inkl. Wochenbericht, CSV-Export) sowie die drei
   Betriebsmodi und die Release-Pipeline.
-- Offen: erster echter Release-Lauf (Windows-Build, Docker-Build und
-  HA-Ingress sind nur außerhalb von Windows/Docker getestet), GHCR-Paket
-  öffentlich stellen, Löschen von Einträgen/Messungen per API, Drag & Drop
-  auf Touch-Geräten, Kalender-Zeitzone fest auf `TIME_ZONE`, `kleinstes_p`
-  ist bei kurzen tageweisen Designs nur eine Untergrenze.
+- Release-Pipeline läuft (v0.1.1: Docker-Image auf GHCR, öffentlich; Windows-Installer).
+- Offen: Home-Assistant-Ingress und Windows-Installer auf echten Geräten prüfen.

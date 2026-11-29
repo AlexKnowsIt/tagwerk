@@ -207,24 +207,54 @@ def anzahl_zuweisungen(design, einheiten, k_b):
     return 2 if design == "abab" else math.comb(einheiten, k_b)
 
 
+def _mitte(n):
+    """1-basierte Positionen der Elemente, aus denen der Median von n Werten besteht."""
+    return [(n + 1) // 2] if n % 2 else [n // 2, n // 2 + 1]
+
+
+def _teilmengen_mit_raengen(m, b, rang_b, rang_a):
+    """Zahl der b-Teilmengen B von 1..m, deren i-tes Element rang_b[i] ist und deren
+    Komplement A als j-tes Element rang_a[j] hat (Zählung über die Ränge, O(m²))."""
+    belegt = set(rang_b.values()) | set(rang_a.values())
+    zaehler = {0: 1}  # Zahl B-Elemente unter den Rängen < r -> Anzahl Möglichkeiten
+    for r in range(1, m + 1):
+        neu = {}
+        for k, anzahl in zaehler.items():
+            for nach_b, position, vorgabe in ((True, k + 1, rang_b), (False, r - k, rang_a)):
+                if vorgabe.get(position, r) != r or (r in belegt and vorgabe.get(position) != r):
+                    continue
+                neu[k + nach_b] = neu.get(k + nach_b, 0) + anzahl
+        zaehler = neu
+    return zaehler.get(b, 0)
+
+
 def kleinstes_p(design, dauer_tage, blocklaenge=1):
     """Kleinster p-Wert, den der zweiseitige Randomisierungstest dieses Designs erreichen kann.
     None, wenn Dauer und Blocklänge nicht zusammenpassen.
 
-    Bei gleich vielen A- und B-Einheiten liefert auch die gespiegelte Zuweisung (A und B
-    vertauscht) dieselbe |Differenz|; sie zählt als Treffer: p_min = 2 / Zuweisungen. Bei
-    ungerader Einheitenzahl gibt es keine Spiegelung: 1 / Zuweisungen. ABAB: 2 von 2 = 1,0;
-    8 Blöcke à 7 Tage: 2 / 70 ≈ 0,029. Bei Blöcken und ABAB wird der Wert mit passenden Daten
-    erreicht; tageweise ist er nur eine Untergrenze, weil der Median Bindungen erzeugt (Tausch
-    des kleinsten B- gegen den größten A-Wert ändert beide Mediane nicht) und der echte Test
-    bei wenigen Tagen etwas höher liegt.
+    Blöcke und ABAB: Bei gleich vielen A- und B-Einheiten liefert auch die gespiegelte
+    Zuweisung dieselbe |Differenz|: p_min = 2 / Zuweisungen, bei ungerader Einheitenzahl
+    1 / Zuweisungen. ABAB: 2 von 2 = 1,0; 8 Blöcke à 7 Tage: 2 / 70 ≈ 0,029.
+
+    Tageweise exakt: Die Mediandifferenz hängt nur an den mittleren Werten jeder Gruppe. Am
+    größten ist sie, wenn die Mittelwerte von B auf den höchstmöglichen Rängen liegen und die
+    von A auf den niedrigsten. Jede Zuweisung mit denselben mittleren Rängen erreicht dieselbe
+    Differenz (z. B. Tausch des kleinsten B- gegen den größten A-Wert); gezählt wird über die
+    Ränge. Gleich große Gruppen: mal 2 (Spiegelung). Ungleich große: die günstigere Richtung,
+    passende Daten machen sie zur einzigen mit der größten Differenz.
     """
     laenge = 1 if design == "tageweise" else blocklaenge
     if not laenge or laenge < 1 or dauer_tage % laenge or dauer_tage < laenge:
         return None
     m = dauer_tage // laenge
-    treffer = 2 if m % 2 == 0 else 1
-    return treffer / anzahl_zuweisungen(design, m, m // 2)
+    gesamt = anzahl_zuweisungen(design, m, m // 2)
+    if design != "tageweise":
+        return (2 if m % 2 == 0 else 1) / gesamt
+    b = m // 2  # b und m - b sind symmetrisch, daher reicht eine Gruppengröße
+    a = m - b
+    b_oben = _teilmengen_mit_raengen(m, b, {i: a + i for i in _mitte(b)}, {j: j for j in _mitte(a)})
+    a_oben = _teilmengen_mit_raengen(m, b, {i: i for i in _mitte(b)}, {j: b + j for j in _mitte(a)})
+    return (2 * b_oben if a == b else min(b_oben, a_oben)) / gesamt
 
 
 def _zulaessige_einheiten(design, m, k_b):

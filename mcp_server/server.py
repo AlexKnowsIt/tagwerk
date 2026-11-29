@@ -161,6 +161,22 @@ def eintrag_nachtragen(
 
 
 @mcp.tool()
+def eintrag_loeschen(id: int) -> str:
+    """Löscht einen Zeiteintrag anhand seiner id (siehe tag_abrufen), z. B. eine Fehleingabe.
+    Auch ein laufender Eintrag lässt sich so löschen. Nur auf ausdrücklichen Wunsch des
+    Nutzers benutzen; das Löschen lässt sich nicht rückgängig machen."""
+    return _aufruf("DELETE", f"eintraege/{int(id)}")
+
+
+@mcp.tool()
+def messung_loeschen(id: int) -> str:
+    """Löscht eine Messung (Wasser oder Kaffee) anhand ihrer id (siehe tag_abrufen), z. B.
+    ein versehentlich erfasstes Glas. Nur auf ausdrücklichen Wunsch des Nutzers benutzen;
+    das Löschen lässt sich nicht rückgängig machen."""
+    return _aufruf("DELETE", f"messung/{int(id)}")
+
+
+@mcp.tool()
 def tag_abrufen(datum: str) -> str:
     """Liefert einen Tag (JJJJ-MM-TT; Tag = 04:00 bis 04:00 Uhr): Einträge, Messungen,
     Bewertung und Plan gegen Ist je Kategorie-Art. Die berechneten Tagesmerkmale (Deep-Work-

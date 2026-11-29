@@ -4,7 +4,8 @@
 {% block seitenklasse %}breit{% endblock %}
 {% block inhalt %}
 <h1>Plan</h1>
-<p class="klein">Fläche ziehen = Block planen. Block ziehen oder Rand ziehen = verschieben oder Länge ändern. Antippen = bearbeiten. Blasse Fläche im Hintergrund = tatsächlich erfasst.</p>
+<p class="klein">Fläche ziehen = Block planen. Block ziehen oder Rand ziehen = verschieben oder Länge ändern (am Handy: lange drücken, dann ziehen). Antippen = bearbeiten, auch Start und Ende. Blasse Fläche im Hintergrund = tatsächlich erfasst. Zeiten in {{ zeitzone }}.</p>
+<p><button type="button" class="btn btn-sekundaer" id="plan-neu" hidden>Block planen</button></p>
 {% if faktoren %}
 <section class="karte plan-faktor" aria-labelledby="faktor-titel">
   <h2 id="faktor-titel" class="abschnitt">Dein Plan-Faktor (letzte 28 Tage)</h2>
@@ -18,6 +19,7 @@
 <p id="plan-meldung" class="fehler" role="alert" hidden></p>
 <div id="kalender" class="karte kalender-karte"
      data-datum="{{ datum|date:'Y-m-d' }}"
+     data-zeitzone="{{ zeitzone }}"
      data-csrf="{{ csrf_token }}"
      data-url-bloecke="{% url 'plan_bloecke' %}"
      data-url-ist="{% url 'plan_ist' %}"
@@ -28,13 +30,16 @@
 <dialog id="plan-dialog" aria-labelledby="plan-dialog-titel">
   <form method="dialog" class="formular" id="plan-form">
     <h2 id="plan-dialog-titel">Planblock</h2>
-    <p class="klein" id="plan-zeit"></p>
     <p class="fehler" id="plan-fehler" role="alert" hidden></p>
     <p class="hinweis-realistisch" id="plan-realistisch" hidden></p>
     <div class="feld"><label for="plan-kategorie">Kategorie</label>
       <select id="plan-kategorie" required>
         {% for k in kategorien %}<option value="{{ k.pk }}" data-art="{{ k.art }}">{{ k.name }}</option>{% endfor %}
       </select></div>
+    <div class="feld"><label for="plan-start">Start</label>
+      <input id="plan-start" type="datetime-local" step="300" required></div>
+    <div class="feld"><label for="plan-ende">Ende</label>
+      <input id="plan-ende" type="datetime-local" step="300" required></div>
     <div class="feld"><label for="plan-titel">Titel (optional)</label>
       <input id="plan-titel" type="text" maxlength="100"></div>
     <div class="knopfzeile">

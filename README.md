@@ -64,7 +64,9 @@ URLs and UI labels are German (`JJJJ-MM-TT` = `YYYY-MM-DD`).
 - **Plan factor** (on "Plan"): median actual/planned per kind over the last 28 days ("Deep Work:
   you achieve a median of 70 % of the plan"), shown as "Realistisch: …" in the plan block dialog.
 - **Plan** (`/plan/`, `?datum=JJJJ-MM-TT`): week calendar (FullCalendar 6, day view on mobile).
-  Create plan blocks by dragging, move them by drag & drop, click to edit or delete; tracked
+  Create plan blocks by dragging or with "Block planen", move them by drag & drop (long press on
+  touch) or by editing start and end in the dialog, click to edit or delete; times always in
+  `TIME_ZONE`, not the browser's time zone; tracked
   entries appear striped next to them. Plan blocks do not overlap. "Heute" shows a table per
   category kind of planned vs. tracked once plan blocks exist. The calendar needs JavaScript.
 - **Categories** have a kind: Deep Work, Shallow Work, Organisation, Pause, Freizeit. Managed in
@@ -152,7 +154,7 @@ DJANGO_DEBUG=1 uv run python manage.py makemigrations --check --dry-run
 The MCP server lets Claude Code or Claude Desktop operate the tracker ("start deep work", "log
 yesterday 9 to 10 emails", "how was my week?"). It calls the JSON API (`/api/v1/`); the tools are
 `aktueller_stand`, `timer_starten`, `timer_stoppen`, `trinken_erfassen`, `eintrag_nachtragen`,
-`tag_abrufen`, `tag_bewerten`, `woche_abrufen`, `muster_abrufen`, `plan_abrufen`,
+`eintrag_loeschen`, `messung_loeschen`, `tag_abrufen`, `tag_bewerten`, `woche_abrufen`, `muster_abrufen`, `plan_abrufen`,
 `planblock_anlegen`, `planblock_loeschen`, `experiment_status`, `experiment_starten`,
 `experiment_tag_bestaetigen`, `wochenbericht_daten`, plus the prompt `wochenbericht` (a short,
 cautious review with experiment suggestions, no server-side LLM).

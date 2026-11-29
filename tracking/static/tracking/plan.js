@@ -5,11 +5,23 @@
   const d = el.dataset;
   const dialog = document.getElementById("plan-dialog");
   const form = document.getElementById("plan-form");
-  const feld = { kat: form.querySelector("#plan-kategorie"), titel: form.querySelector("#plan-titel") };
+  const feld = {
+    kat: form.querySelector("#plan-kategorie"), titel: form.querySelector("#plan-titel"),
+    start: form.querySelector("#plan-start"), ende: form.querySelector("#plan-ende"),
+  };
   const fehler = document.getElementById("plan-fehler");
   const meldung = document.getElementById("plan-meldung");
   const loeschen = document.getElementById("plan-loeschen");
-  let aktuell = null; // {event} beim Bearbeiten, {start, ende} beim Anlegen
+  let aktuell = null; // {event} beim Bearbeiten, {} beim Anlegen
+
+  // Zeitzone fest auf TIME_ZONE des Servers, nicht die des Browsers. Ohne Zeitzonen-Plugin rechnet
+  // FullCalendar dann mit "UTC-Coercion": Jedes Date trägt die Wanduhrzeit in TIME_ZONE als UTC.
+  // Deshalb nur UTC-Methoden benutzen und Zeiten ohne Offset an den Server schicken; Django liest
+  // sie in TIME_ZONE. ponytail: In der doppelten Stunde der Zeitumstellung (Okt., 02–03 Uhr) lehnt
+  // der Server die mehrdeutige Zeit ab. Upgrade-Pfad: Luxon-Plugin einchecken und Offsets senden.
+  const wand = (datum) => datum.toISOString().slice(0, 16); // "JJJJ-MM-TTTHH:MM" für Server und Feld
+  const ausWand = (text) => new Date(text + ":00Z");
+  const jetztWand = () => new Date().toLocaleString("sv-SE", { timeZone: d.zeitzone }).replace(" ", "T");
   const realistisch = document.getElementById("plan-realistisch");
   let faktoren = {};
   try { faktoren = JSON.parse(document.getElementById("plan-faktoren").textContent) || {}; } catch (e) { /* ohne Hinweis */ }
@@ -17,16 +29,16 @@
   // Plan-Faktor (Buehler et al. 1994): geplante Dauer mal dein Median Ist/Plan der Kategorie-Art
   function zeigeRealistisch() {
     if (!aktuell) return;
-    const e = aktuell.event;
-    const start = e ? e.start : aktuell.start, ende = e ? e.end : aktuell.ende;
+    const start = feld.start.value && ausWand(feld.start.value);
+    const ende = feld.ende.value && ausWand(feld.ende.value);
     const art = feld.kat.selectedOptions[0] && feld.kat.selectedOptions[0].dataset.art;
     const faktor = faktoren[art];
-    if (!faktor || !start || !ende) { realistisch.hidden = true; return; }
+    if (!faktor || !start || !ende || ende <= start) { realistisch.hidden = true; return; }
     const geplant = Math.round((ende - start) / 60000);
     realistisch.textContent = "Realistisch: " + dauerText(Math.round(geplant * faktor)) + " (du schaffst bei dieser Art im Median " + Math.round(faktor * 100) + " % des Plans).";
     realistisch.hidden = false;
   }
-  feld.kat.addEventListener("change", zeigeRealistisch);
+  for (const f of [feld.kat, feld.start, feld.ende]) f.addEventListener("change", zeigeRealistisch);
 
   // Kategoriefarben im Dunkelmodus aufhellen und passende Schriftfarbe wählen (wie --kategorie-mischung im CSS)
   const dunkel = window.matchMedia("(prefers-color-scheme: dark)");
@@ -47,9 +59,6 @@
     : { left: "prev,next today", center: "title", right: "timeGridWeek,timeGridDay" };
 
   const urlFuer = (vorlage, id) => vorlage.replace("/0/", "/" + id + "/");
-  const zeitText = (s, e) =>
-    s.toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) +
-    " – " + e.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
   function zeigeMeldung(text) {
     meldung.textContent = text || "";
@@ -69,12 +78,12 @@
     return json;
   }
 
-  const felder = (kategorie, titel, start, ende) => ({
-    kategorie, titel, start: start.toISOString(), ende: ende.toISOString(),
-  });
+  const felder = (kategorie, titel, start, ende) => ({ kategorie, titel, start, ende });
 
   const kalender = new FullCalendar.Calendar(el, {
     locale: "de",
+    timeZone: d.zeitzone,
+    now: jetztWand,
     firstDay: 1,
     initialDate: d.datum,
     initialView: schmal() ? "timeGridDay" : "timeGridWeek",
@@ -104,7 +113,7 @@
     ],
     eventSourceFailure: () => zeigeMeldung("Kalenderdaten konnten nicht geladen werden."),
     select(info) {
-      aktuell = { start: info.start, ende: info.end };
+      aktuell = {};
       oeffne("Planblock anlegen", info.start, info.end, null);
     },
     eventClick(info) {
@@ -121,7 +130,7 @@
     const e = info.event, p = e.extendedProps;
     zeigeMeldung("");
     try {
-      await senden(urlFuer(d.urlBlock, e.id), felder(p.kategorie, p.titel, e.start, e.end));
+      await senden(urlFuer(d.urlBlock, e.id), felder(p.kategorie, p.titel, wand(e.start), wand(e.end)));
     } catch (fehlerObjekt) {
       info.revert();
       zeigeMeldung(fehlerObjekt.message);
@@ -130,7 +139,8 @@
 
   function oeffne(titel, start, ende, props) {
     document.getElementById("plan-dialog-titel").textContent = titel;
-    document.getElementById("plan-zeit").textContent = zeitText(start, ende);
+    feld.start.value = wand(start);
+    feld.ende.value = wand(ende);
     if (props) {
       feld.kat.value = props.kategorie;
       feld.titel.value = props.titel || "";
@@ -154,10 +164,9 @@
     ev.preventDefault();
     if (!aktuell) return;
     const e = aktuell.event;
-    const start = e ? e.start : aktuell.start, ende = e ? e.end : aktuell.ende;
     const url = e ? urlFuer(d.urlBlock, e.id) : d.urlNeu;
     try {
-      await senden(url, felder(feld.kat.value, feld.titel.value, start, ende));
+      await senden(url, felder(feld.kat.value, feld.titel.value, feld.start.value, feld.ende.value));
       zeigeMeldung("");
       schliesse();
       kalender.refetchEvents();
@@ -178,6 +187,16 @@
       fehler.textContent = fehlerObjekt.message;
       fehler.hidden = false;
     }
+  });
+
+  // Ohne Ziehen planen (Touch, Tastatur): nächste volle Stunde, eine Stunde lang
+  const neu = document.getElementById("plan-neu");
+  neu.hidden = false;
+  neu.addEventListener("click", () => {
+    const start = ausWand(jetztWand().slice(0, 13) + ":00");
+    start.setUTCHours(start.getUTCHours() + 1);
+    aktuell = {};
+    oeffne("Planblock anlegen", start, new Date(start.getTime() + 3600000), null);
   });
 
   document.getElementById("plan-abbrechen").addEventListener("click", schliesse);
