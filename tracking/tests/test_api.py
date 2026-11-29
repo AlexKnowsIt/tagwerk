@@ -400,10 +400,15 @@ def test_fremde_daten_unsichtbar(api, nutzer, kat):
     assert api.get("plan", start="2026-11-10", ende="2026-11-10").json()["planbloecke"] == []
     assert api.delete(f"plan/{fremder_plan.pk}").status_code == 404
     assert Planblock.objects.filter(pk=fremder_plan.pk).exists()
-    fremder_eintrag, fremde_messung = Eintrag.objects.get(nutzer=bob), Messung.objects.get(nutzer=bob)
+    fremder_eintrag, fremde_messung = (
+        Eintrag.objects.get(nutzer=bob),
+        Messung.objects.get(nutzer=bob),
+    )
     assert api.delete(f"eintraege/{fremder_eintrag.pk}").status_code == 404
     assert api.delete(f"messung/{fremde_messung.pk}").status_code == 404
-    assert Eintrag.objects.filter(nutzer=bob).exists() and Messung.objects.filter(nutzer=bob).exists()
+    assert (
+        Eintrag.objects.filter(nutzer=bob).exists() and Messung.objects.filter(nutzer=bob).exists()
+    )
     assert (
         api.post(
             "eintraege",

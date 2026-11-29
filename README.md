@@ -64,7 +64,9 @@ URLs and UI labels are German (`JJJJ-MM-TT` = `YYYY-MM-DD`).
 - **Plan factor** (on "Plan"): median actual/planned per kind over the last 28 days ("Deep Work:
   you achieve a median of 70 % of the plan"), shown as "Realistisch: …" in the plan block dialog.
 - **Plan** (`/plan/`, `?datum=JJJJ-MM-TT`): week calendar (FullCalendar 6, day view on mobile).
-  Create plan blocks by dragging, move them by drag & drop, click to edit or delete; tracked
+  Create plan blocks by dragging or with "Block planen", move them by drag & drop (long press on
+  touch) or by editing start and end in the dialog, click to edit or delete; times always in
+  `TIME_ZONE`, not the browser's time zone; tracked
   entries appear striped next to them. Plan blocks do not overlap. "Heute" shows a table per
   category kind of planned vs. tracked once plan blocks exist. The calendar needs JavaScript.
 - **Categories** have a kind: Deep Work, Shallow Work, Organisation, Pause, Freizeit. Managed in

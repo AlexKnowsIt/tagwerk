@@ -122,6 +122,31 @@ def test_bloecke_nutzergefiltert(client, nutzer, fremder, deepwork, fremde_kateg
     (ereignis,) = antwort.json()
     assert ereignis["title"] == "Deep Work: Konzept"
     assert ereignis["extendedProps"]["kategorie"] == deepwork.pk
+    # Wanduhrzeit in TIME_ZONE (Europe/Berlin): der Kalender liest nur diese, nicht den Offset
+    assert (ereignis["start"], ereignis["end"]) == (
+        "2026-11-10T09:00:00+01:00",
+        "2026-11-10T10:00:00+01:00",
+    )
+
+
+def test_kalender_zeit_ohne_offset_gilt_in_time_zone(client, nutzer, deepwork):
+    """Der Kalender schickt Zeiten ohne Offset (UTC-Coercion); sie gelten in TIME_ZONE."""
+    antwort = client.post(
+        reverse("plan_neu"),
+        {
+            "kategorie": deepwork.pk,
+            "titel": "",
+            "start": "2026-07-10T09:00",
+            "ende": "2026-07-10T10:30",
+        },
+    )
+    assert antwort.status_code == 201
+    assert antwort.json()["start"] == "2026-07-10T09:00:00+02:00"  # Sommerzeit
+    zeitraum = {"start": "2026-07-06T00:00:00", "end": "2026-07-13T00:00:00"}
+    assert len(client.get(reverse("plan_bloecke"), zeitraum).json()) == 1
+    assert (
+        client.get(reverse("plan"), {"datum": "2026-07-10"}).context["zeitzone"] == "Europe/Berlin"
+    )
 
 
 def test_ist_nutzergefiltert_nicht_editierbar_laufend_bis_jetzt(
@@ -150,7 +175,7 @@ def test_ist_nutzergefiltert_nicht_editierbar_laufend_bis_jetzt(
         "end": (jetzt + timedelta(days=1)).isoformat(),
     }
     (laufend,) = client.get(reverse("plan_ist"), zeitraum).json()
-    assert datetime.fromisoformat(laufend["end"]) >= jetzt
+    assert datetime.fromisoformat(laufend["end"]) >= jetzt.replace(microsecond=0)
 
 
 def test_zeitraum_grenze_62_tage(client):

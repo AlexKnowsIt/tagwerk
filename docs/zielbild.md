@@ -320,6 +320,10 @@ davon abweicht.
 - Seite „Plan“ (`/plan/`): Wochenkalender mit FullCalendar 6 (feste Version, eingecheckt unter static/tracking/vendor), Planblöcke
   per Ziehen anlegen, verschieben, Größe ändern, löschen; Ist-Einträge gestreift daneben.
   Änderungen per `fetch` mit CSRF-Token, der Server validiert mit einem Django-Form.
+  Der Dialog zeigt Start und Ende als Eingabefelder; das ist der Weg ohne Ziehen (Touch,
+  Tastatur), dazu der Knopf „Block planen“. Der Kalender rechnet fest in `settings.TIME_ZONE`
+  (FullCalendar „UTC-Coercion“ ohne Zeitzonen-Plugin): Der Server liefert Ortszeiten, der
+  Browser schickt Wanduhrzeiten ohne Offset zurück, Django liest sie in `TIME_ZONE`.
 - Tagesansicht: je Kategorie-Art geplant gegen erfasst (`plan.py`, reine Funktion, schneidet an
   der Tagesgrenze 04:00 ab). Keine Score-Statistik, daher immer sichtbar.
 - Noch offen: Abweichung als Merkmal für die Auswertung, Soll je Wochentag als Vorlage.
