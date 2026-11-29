@@ -1,5 +1,5 @@
 {% extends "tracking/base.html" %}
-{% block titel %}Tagesabschluss · Zeiterfassung{% endblock %}
+{% block titel %}Tagesabschluss · Tagwerk{% endblock %}
 {% block seitenklasse %}schmal{% endblock %}
 {% block inhalt %}
 <h1>Tagesabschluss</h1>
@@ -7,25 +7,9 @@
 <form method="post" class="formular">
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="fehler" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-  {% for feld in form %}
-  {% if feld.field.widget.input_type == "radio" %}
-  <fieldset class="feld">
-    <legend>{{ feld.label }}</legend>
-    <div class="pillen">{% for radio in feld %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
-    {% if feld.name == "abgeschaltet" %}<p class="pillen-skala" aria-hidden="true"><span>gar nicht</span><span>sehr gut</span></p>
-    {% elif feld.name == "produktivitaet" or feld.name == "zufriedenheit" %}<p class="pillen-skala" aria-hidden="true"><span>schwach</span><span>stark</span></p>{% endif %}
-    {% if feld.name == "eingehalten" %}<p class="klein">Zählt nur für die Auswertung als Nebenergebnis. Ehrlich antworten hilft mehr als „Ja“.</p>{% endif %}
-    {% if feld.errors %}<div class="fehler" role="alert">{{ feld.errors }}</div>{% endif %}
-  </fieldset>
-  {% else %}
-  <div class="feld">
-    <label for="{{ feld.id_for_label }}">{{ feld.label }}</label>
-    {{ feld }}
-    {% if feld.help_text %}<small>{{ feld.help_text }}</small>{% endif %}
-    {% if feld.errors %}<div class="fehler" role="alert">{{ feld.errors }}</div>{% endif %}
-  </div>
-  {% endif %}
-  {% endfor %}
+  {% for feld in form.bewertungsfelder %}{% include "tracking/_bewertung_feld.html" %}{% endfor %}
+  <h2 class="abschnitt trenner">Mehr zum Tag <small>(optional)</small></h2>
+  {% for feld in form.zusatzfelder %}{% include "tracking/_bewertung_feld.html" %}{% endfor %}
   <button class="btn btn-primaer btn-voll">Speichern</button>
 </form>
 {% endblock %}

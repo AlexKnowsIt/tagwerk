@@ -34,13 +34,13 @@ def starte_eintrag(nutzer, kategorie, jetzt=None):
 
 
 STANDARDKATEGORIEN = [
-    ("Deep Work", Kategorie.Art.DEEPWORK, "#2a5db0"),
-    ("Mails", Kategorie.Art.SHALLOWWORK, "#6b4fa0"),
-    ("Meetings", Kategorie.Art.SHALLOWWORK, "#8a5a00"),
-    ("Organisation", Kategorie.Art.ORGANISATION, "#2a8a8a"),
-    ("Pause", Kategorie.Art.PAUSE, "#1d7a4d"),
-    ("Sport", Kategorie.Art.FREIZEIT, "#b3402a"),
-    ("Freizeit", Kategorie.Art.FREIZEIT, "#5c6670"),
+    ("Deep Work", Kategorie.Art.DEEPWORK, "#4f46e5"),
+    ("Mails", Kategorie.Art.SHALLOWWORK, "#9333ea"),
+    ("Meetings", Kategorie.Art.SHALLOWWORK, "#d97706"),
+    ("Organisation", Kategorie.Art.ORGANISATION, "#0891b2"),
+    ("Pause", Kategorie.Art.PAUSE, "#059669"),
+    ("Sport", Kategorie.Art.FREIZEIT, "#e11d48"),
+    ("Freizeit", Kategorie.Art.FREIZEIT, "#64748b"),
 ]
 
 

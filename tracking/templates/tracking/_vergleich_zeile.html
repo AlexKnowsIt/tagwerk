@@ -1,0 +1,17 @@
+<li>
+  <p class="vergleich-label">{{ z.label }}</p>
+  <div class="vergleich-werte">
+    <div class="doppelbalken" aria-hidden="true">
+      <span class="gut" style="width:{{ z.balken_gut }}%"></span>
+      <span class="schwach" style="width:{{ z.balken_schwach }}%"></span>
+    </div>
+    <p class="vergleich-zahlen"><span class="gut"><span class="visuell-versteckt">Ø gute: </span>{{ z.gut_text }}</span><span class="schwach"><span class="visuell-versteckt">Ø schwache: </span>{{ z.schwach_text }}</span></p>
+  </div>
+  {% if z.ki %}
+  <div class="vergleich-delta">
+    <div class="ki{% if not z.deutlich %} leise{% endif %}" aria-hidden="true"><span class="ki-balken" style="left:{{ z.ki.links|safe }}%;width:{{ z.ki.breite|safe }}%"></span><span class="ki-punkt" style="left:{{ z.ki.punkt|safe }}%"></span></div>
+    <span class="delta-text">Δ {{ z.delta|floatformat:"+2" }}{% if z.deutlich %} <span class="badge">deutlich</span>{% endif %}</span>
+    <span class="visuell-versteckt">Cliff's Delta {{ z.delta|floatformat:2 }}, Intervall {{ z.ki_unten|floatformat:2 }} bis {{ z.ki_oben|floatformat:2 }}{% if z.deutlich %}, deutlich{% endif %}</span>
+  </div>
+  {% endif %}
+</li>

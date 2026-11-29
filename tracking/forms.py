@@ -222,6 +222,15 @@ class BewertungForm(forms.ModelForm):
                 None if experimenttag.eingehalten is None else str(experimenttag.eingehalten)
             )
 
+    # Im Formular als eigener Abschnitt unter der Bewertung (nur Darstellung)
+    ZUSATZ = ("abgeschaltet", "bettzeit", "aufstehzeit", "schlaf_h", "notiz")
+
+    def bewertungsfelder(self):
+        return [f for f in self if f.name not in self.ZUSATZ]
+
+    def zusatzfelder(self):
+        return [f for f in self if f.name in self.ZUSATZ]
+
     def clean(self):
         daten = super().clean()
         if daten.get("schlaf_h") is None and daten.get("bettzeit") and daten.get("aufstehzeit"):

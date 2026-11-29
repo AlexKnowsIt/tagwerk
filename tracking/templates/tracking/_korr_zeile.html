@@ -1,0 +1,6 @@
+<li{% if not z.hypothese %} class="leise"{% endif %}>
+  <p class="korr-label">{{ z.label }}</p>
+  <span class="korr-r">{{ z.r|floatformat:"+2" }}</span>
+  {% if z.ki %}<div class="ki{% if not z.hypothese %} leise{% endif %}" role="img" aria-label="Intervall {{ z.ki_unten|floatformat:2 }} bis {{ z.ki_oben|floatformat:2 }}"><span class="ki-balken" style="left:{{ z.ki.links|safe }}%;width:{{ z.ki.breite|safe }}%"></span><span class="ki-punkt" style="left:{{ z.ki.punkt|safe }}%"></span></div>{% else %}<span></span>{% endif %}
+  <div class="korr-badges">{% if z.hypothese %}<span class="badge">Hypothese</span>{% endif %}{% if z.bh_treffer %}<span class="badge neutral" title="Bleibt auch nach der Korrektur für Mehrfachtests (Benjamini-Hochberg, q = 0,1) ein Treffer.">FDR-fest</span>{% endif %}<span class="badge neutral">{{ z.n }} Tage</span></div>
+</li>
