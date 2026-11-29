@@ -152,7 +152,7 @@ DJANGO_DEBUG=1 uv run python manage.py makemigrations --check --dry-run
 The MCP server lets Claude Code or Claude Desktop operate the tracker ("start deep work", "log
 yesterday 9 to 10 emails", "how was my week?"). It calls the JSON API (`/api/v1/`); the tools are
 `aktueller_stand`, `timer_starten`, `timer_stoppen`, `trinken_erfassen`, `eintrag_nachtragen`,
-`tag_abrufen`, `tag_bewerten`, `woche_abrufen`, `muster_abrufen`, `plan_abrufen`,
+`eintrag_loeschen`, `messung_loeschen`, `tag_abrufen`, `tag_bewerten`, `woche_abrufen`, `muster_abrufen`, `plan_abrufen`,
 `planblock_anlegen`, `planblock_loeschen`, `experiment_status`, `experiment_starten`,
 `experiment_tag_bestaetigen`, `wochenbericht_daten`, plus the prompt `wochenbericht` (a short,
 cautious review with experiment suggestions, no server-side LLM).

@@ -7,7 +7,7 @@ pytest.importorskip("mcp")
 from django.contrib.auth import get_user_model  # noqa: E402
 
 from mcp_server import server  # noqa: E402
-from tracking.models import ApiToken, Eintrag  # noqa: E402
+from tracking.models import ApiToken, Eintrag, Messung  # noqa: E402
 from tracking.services import lege_standardkategorien_an  # noqa: E402
 
 
@@ -26,6 +26,12 @@ def test_start_stopp_trinken_tag(mcp_env):
     assert Eintrag.objects.get(nutzer=mcp_env, ende=None).kategorie.name == "Deep Work"
     assert '"laeuft": false' in server.timer_stoppen()
     assert '"wasser_ml": 250' in server.trinken_erfassen()
+    messung_id = Messung.objects.get(nutzer=mcp_env).pk
+    assert '"ok": true' in server.messung_loeschen(messung_id)
+    assert '"wasser_ml": 250' in server.trinken_erfassen()
+    eintrag_id = Eintrag.objects.get(nutzer=mcp_env).pk
+    assert '"ok": true' in server.eintrag_loeschen(eintrag_id)
+    assert not Eintrag.objects.filter(nutzer=mcp_env).exists()
     assert '"kaffee": 2' in server.trinken_erfassen("kaffee", 2)
     tag = server.tag_abrufen("2026-11-10")
     assert '"merkmale": null' in tag
@@ -39,6 +45,8 @@ def test_fehlertexte_statt_stacktrace(mcp_env, monkeypatch):
     text = server.timer_starten("Gibt es nicht")
     assert text.startswith("Fehler 404:") and "Vorhandene:" in text and "Traceback" not in text
     assert server.planblock_loeschen(999).startswith("Fehler 404")
+    assert server.eintrag_loeschen(999).startswith("Fehler 404")
+    assert server.messung_loeschen(999).startswith("Fehler 404")
     assert server.tag_abrufen("kaputt").startswith("Fehler 404")
     monkeypatch.setenv("ZEITERFASSUNG_TOKEN", "zt_falsch")
     assert server.aktueller_stand().startswith("Fehler 401")

@@ -353,6 +353,30 @@ def test_plan_zeitraumgrenze(api):
     assert api.get("plan", start="kaputt", ende="2026-01-01").status_code == 400
 
 
+def test_eintrag_und_messung_loeschen(api, kat):
+    eintrag = api.post(
+        "eintraege",
+        {"kategorie": "Deep Work", "start": "2026-11-16T09:00", "ende": "2026-11-16T10:00"},
+    ).json()["eintrag"]
+    laufend = api.post("start", {"kategorie": "Mails"}).json()["eintrag"]
+    messung = api.post("messung", {"typ": "wasser_ml"}).json()["messung"]
+    assert api.delete(f"eintraege/{eintrag['id']}").json() == {"ok": True}
+    assert api.delete(f"eintraege/{laufend['id']}").status_code == 200
+    assert api.delete(f"messung/{messung['id']}").status_code == 200
+    assert not Eintrag.objects.exists() and not Messung.objects.exists()
+    assert api.delete(f"eintraege/{eintrag['id']}").status_code == 404
+    assert api.post(f"messung/{messung['id']}").status_code == 405
+
+
+def test_loeschen_braucht_token(client, nutzer, kat):
+    e = Eintrag.objects.create(
+        nutzer=nutzer, kategorie=kat["Deep Work"], start=lokal(2026, 11, 10, 9)
+    )
+    client.force_login(nutzer)
+    assert client.delete(API + f"eintraege/{e.pk}").status_code == 401
+    assert Eintrag.objects.filter(pk=e.pk).exists()
+
+
 # --- Isolation -------------------------------------------------------------------
 
 
@@ -376,6 +400,10 @@ def test_fremde_daten_unsichtbar(api, nutzer, kat):
     assert api.get("plan", start="2026-11-10", ende="2026-11-10").json()["planbloecke"] == []
     assert api.delete(f"plan/{fremder_plan.pk}").status_code == 404
     assert Planblock.objects.filter(pk=fremder_plan.pk).exists()
+    fremder_eintrag, fremde_messung = Eintrag.objects.get(nutzer=bob), Messung.objects.get(nutzer=bob)
+    assert api.delete(f"eintraege/{fremder_eintrag.pk}").status_code == 404
+    assert api.delete(f"messung/{fremde_messung.pk}").status_code == 404
+    assert Eintrag.objects.filter(nutzer=bob).exists() and Messung.objects.filter(nutzer=bob).exists()
     assert (
         api.post(
             "eintraege",

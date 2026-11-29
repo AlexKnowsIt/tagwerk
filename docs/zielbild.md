@@ -337,17 +337,16 @@ Ziel: KI-Assistenten (Claude Code, Claude Desktop) bedienen die Zeiterfassung pe
   `EintragForm`, `BewertungForm`, `PlanblockForm`, `services.py`, `merkmale.py`, `auswertung.py`;
   die Seiten-Views und die API teilen sich dieselben Hilfsfunktionen (`_woche_daten`,
   `_muster_kontext`, `_planbloecke`). Endpunkte: `jetzt`, `start`, `stopp`, `messung`,
-  `eintraege` (nachtragen), `tag/<datum>`, `tag/<datum>/bewertung`, `woche/<datum>`, `muster`,
-  `plan` (GET, POST), `plan/<id>` (DELETE).
+  `eintraege` (nachtragen), `eintraege/<id>` (DELETE), `messung/<id>` (DELETE), `tag/<datum>`,
+  `tag/<datum>/bewertung`, `woche/<datum>`, `muster`, `plan` (GET, POST), `plan/<id>` (DELETE).
 - Die Regeln gelten unverändert: Tagesmerkmale erst nach der Bewertung (Score vor Statistik),
   keine überlappenden Einträge, alles nutzergefiltert (fremde IDs: 404), Muster ab `MIN_TAGE`.
 - MCP-Server `mcp_server/server.py` (offizielles Python-SDK `mcp`, FastMCP, Dependency-Group
-  `mcp`, nicht in den Produktionsabhängigkeiten). Zwölf Tools mit deutschen Beschreibungen, die
+  `mcp`, nicht in den Produktionsabhängigkeiten). Tools mit deutschen Beschreibungen, die
   die API per `urllib` aufrufen. stdio ist Standard; `--http` bindet nur an 127.0.0.1.
 - Abweichungen: Das Token erscheint nach dem POST ohne Redirect, damit der Klartext nie in
   Session oder Datenbank landet. Das SDK ist auf `mcp<2` begrenzt (v2 hat FastMCP umbenannt).
   Kein Rate-Limiting (Einzelnutzer hinter Cloudflare Access); Upgrade-Pfad steht in `api.py`.
-- Noch offen: Einträge und Messungen per API löschen (bisher nur in der Oberfläche).
 
 ### Phase 5: Optional
 

@@ -29,7 +29,7 @@ from .experiment_views import (
 )
 from .forms import BewertungForm, EintragForm, ExperimentForm, PlanblockForm
 from .merkmale import MERKMALE, formatiere, tagesmerkmale
-from .models import ApiToken, Experiment, Kategorie, Messung, Planblock, Tagesbewertung
+from .models import ApiToken, Eintrag, Experiment, Kategorie, Messung, Planblock, Tagesbewertung
 from .plan import plan_vs_ist
 from .services import (
     beende_abgelaufene_experimente,
@@ -329,6 +329,18 @@ def eintraege(request):
     eintrag.nutzer = request.user
     eintrag.save()
     return JsonResponse({"eintrag": _eintrag(eintrag, timezone.now())}, status=201)
+
+
+@api("DELETE")
+def eintrag_loeschen(request, pk):
+    get_object_or_404(Eintrag, pk=pk, nutzer=request.user).delete()
+    return JsonResponse({"ok": True})
+
+
+@api("DELETE")
+def messung_loeschen(request, pk):
+    get_object_or_404(Messung, pk=pk, nutzer=request.user).delete()
+    return JsonResponse({"ok": True})
 
 
 @api("GET")
