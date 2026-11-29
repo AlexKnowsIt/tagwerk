@@ -1,11 +1,11 @@
 {% extends "tracking/base.html" %}
-{% block titel %}Anmelden · Zeiterfassung{% endblock %}
+{% block titel %}Anmelden · Tagwerk{% endblock %}
 {% block seitenklasse %}schmal login{% endblock %}
 {% block inhalt %}
 <div class="login-kopf">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg></span>
   <h1>Anmelden</h1>
-  <p class="klein">Zeiterfassung</p>
+  <p class="klein">Tagwerk</p>
 </div>
 <form method="post" class="formular karte">
   {% csrf_token %}

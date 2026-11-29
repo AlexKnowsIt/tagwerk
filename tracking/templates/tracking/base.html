@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>{% block titel %}Zeiterfassung{% endblock %}</title>
-  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+  <title>{% block titel %}Tagwerk{% endblock %}</title>
+  <meta name="theme-color" content="#f5f5f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c11" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="{% url 'manifest' %}">
   <link rel="icon" href="{% static 'tracking/icon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'tracking/app.css' %}">
@@ -17,7 +17,8 @@
   {% with n=request.resolver_match.url_name %}
   <header class="kopf">
     <div class="kopf-titel">
-      <strong>Zeiterfassung</strong>
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg></span>
+      <strong>Tagwerk</strong>
       {% if user.is_authenticated %}<span class="kopf-datum">{% now "l, j. F" %}</span>{% endif %}
     </div>
     {% if user.is_authenticated %}
@@ -36,7 +37,7 @@
   <main class="{% block seitenklasse %}{% endblock %}">{% block inhalt %}{% endblock %}</main>
   {% if user.is_authenticated %}
   <nav class="tabs" aria-label="Hauptnavigation">
-    <a class="marke" href="{% url 'jetzt' %}" aria-hidden="true" tabindex="-1"><span>Zeiterfassung</span></a>
+    <a class="marke" href="{% url 'jetzt' %}" aria-hidden="true" tabindex="-1"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg></span><span>Tagwerk</span></a>
     <a href="{% url 'jetzt' %}"{% if n == 'jetzt' %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg><span>Jetzt</span></a>
     <a href="{% url 'heute' %}"{% if n == 'heute' or n == 'tag' or n == 'eintrag_neu' or n == 'eintrag_bearbeiten' or n == 'abschluss' or n == 'abschluss_heute' %} aria-current="page"{% endif %}>

@@ -1,5 +1,5 @@
 {% extends "tracking/base.html" %}
-{% block titel %}{{ datum|date:"d.m.Y" }} · Zeiterfassung{% endblock %}
+{% block titel %}{{ datum|date:"d.m.Y" }} · Tagwerk{% endblock %}
 {% block inhalt %}
 <div class="seitenkopf">
   <a class="icon-knopf" href="{% url 'tag' vortag %}" aria-label="Vortag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
@@ -93,16 +93,18 @@
   <svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 5v14M5 12h14"/></svg>Eintrag nachtragen</a>
 
 <h2 class="abschnitt">Messungen</h2>
+{% if messungen|length > 4 %}<details class="mehr"><summary>{{ messungen|length }} Messungen zeigen</summary>{% endif %}
 <ul class="liste">
   {% for m in messungen %}
   <li>
-    <div class="liste-text"><strong>{{ m.get_typ_display }} +{{ m.menge }}</strong><span class="zeit">{{ m.zeitpunkt|time:"H:i" }} Uhr</span></div>
+    <div class="liste-text"><strong>{% if m.typ == "wasser_ml" %}Wasser +{{ m.menge }} ml{% else %}{{ m.get_typ_display }} +{{ m.menge }}{% endif %}</strong><span class="zeit">{{ m.zeitpunkt|time:"H:i" }} Uhr</span></div>
     <form method="post" action="{% url 'messung_loeschen' m.pk %}">{% csrf_token %}
       <button class="icon-knopf gefahr" aria-label="Messung {{ m.get_typ_display }} {{ m.zeitpunkt|time:'H:i' }} löschen" onclick="return confirm('Messung löschen?')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></form>
   </li>
   {% empty %}<li class="leer-hinweis">Keine Messungen.</li>{% endfor %}
 </ul>
+{% if messungen|length > 4 %}</details>{% endif %}
 </div>
 </div>
 {% endblock %}

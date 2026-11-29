@@ -73,3 +73,21 @@ def test_eine_bewertung_pro_tag(nutzer):
     Tagesbewertung.objects.create(nutzer=nutzer, datum=heute, produktivitaet=7, zufriedenheit=6)
     with pytest.raises(IntegrityError), transaction.atomic():
         Tagesbewertung.objects.create(nutzer=nutzer, datum=heute, produktivitaet=8, zufriedenheit=8)
+
+
+def test_migration_hebt_nur_alte_standardfarben():
+    import importlib
+
+    from django.apps import apps
+
+    mig = importlib.import_module("tracking.migrations.0006_moderne_standardfarben")
+    nutzer = get_user_model().objects.create_user("farbe")
+    alt = Kategorie.objects.create(nutzer=nutzer, name="Deep Work", farbe="#2A5DB0")
+    eigen = Kategorie.objects.create(nutzer=nutzer, name="Lesen", farbe="#123456")
+    mig.vorwaerts(apps, None)
+    alt.refresh_from_db()
+    eigen.refresh_from_db()
+    assert (alt.farbe, eigen.farbe) == ("#4f46e5", "#123456")
+    mig.rueckwaerts(apps, None)
+    alt.refresh_from_db()
+    assert alt.farbe == "#2a5db0"

@@ -235,6 +235,13 @@ als passives Sammeln.
 | **Muster** | Stufen 2 und 3, sobald genug Daten da sind (Umschalter Produktivität/Zufriedenheit). Vorher: „Noch 6 bewertete Tage bis zur ersten Auswertung“ |
 | **Admin** | Kategorien pflegen, Daten korrigieren |
 
+Gestaltung (`app.css`, eigene Tokens, kein Framework): Name „Tagwerk“ in der Oberfläche, Akzent
+Indigo-Violett (`#5b47e0`, Verlauf zu `#7c3aed`), kühles Neutral, große Radien, schwebende
+Tab-Leiste am Handy, Seitenleiste ab 900 px, Hell und Dunkel über `prefers-color-scheme`. Alle
+Text-Farbpaare erfüllen WCAG AA. Auf „Jetzt“ stehen die Kategorien direkt unter dem Timer (die
+häufigste Aktion zuerst); lange Listen in „Muster“ zeigen die sechs stärksten Einträge, der Rest
+ist aufklappbar. Der Tagesabschluss trennt die Bewertung von den optionalen Angaben.
+
 ## 8. Umsetzung in Phasen
 
 ### Phase 0: Aufräumen und Grundgerüst

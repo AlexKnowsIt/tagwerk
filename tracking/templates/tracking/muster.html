@@ -1,6 +1,6 @@
 {% extends "tracking/base.html" %}
 {% load static %}
-{% block titel %}Muster · Zeiterfassung{% endblock %}
+{% block titel %}Muster · Tagwerk{% endblock %}
 {% block inhalt %}
 <h1>Muster</h1>
 <p class="klein text-lang">Unterschiede und Zusammenhänge, keine Ursachen. Ursachen prüfst du mit Experimenten.</p>
@@ -51,28 +51,17 @@
 <p class="klein">Oberes gegen unteres Drittel der Tage. Sortiert nach Cliff's Delta: 0 = kein Unterschied, +1 bzw. −1 = die guten Tage liegen immer höher bzw. tiefer. „deutlich“ heißt, das Intervall (Block-Bootstrap, 95 %) schließt die 0 aus.</p>
 <p class="legende" aria-hidden="true"><span><i class="punkt gut"></i>Ø gute</span><span><i class="punkt schwach"></i>Ø schwache</span></p>
 <ul class="vergleich">
-  {% for z in ergebnis.zeilen %}
-  <li>
-    <p class="vergleich-label">{{ z.label }}</p>
-    <div class="vergleich-werte">
-      <div class="doppelbalken" aria-hidden="true">
-        <span class="gut" style="width:{{ z.balken_gut }}%"></span>
-        <span class="schwach" style="width:{{ z.balken_schwach }}%"></span>
-      </div>
-      <p class="vergleich-zahlen"><span class="gut"><span class="visuell-versteckt">Ø gute: </span>{{ z.gut_text }}</span><span class="schwach"><span class="visuell-versteckt">Ø schwache: </span>{{ z.schwach_text }}</span></p>
-    </div>
-    {% if z.ki %}
-    <div class="vergleich-delta">
-      <div class="ki{% if not z.deutlich %} leise{% endif %}" aria-hidden="true"><span class="ki-balken" style="left:{{ z.ki.links|safe }}%;width:{{ z.ki.breite|safe }}%"></span><span class="ki-punkt" style="left:{{ z.ki.punkt|safe }}%"></span></div>
-      <span class="delta-text">Δ {{ z.delta|floatformat:"+2" }}{% if z.deutlich %} <span class="badge">deutlich</span>{% endif %}</span>
-      <span class="visuell-versteckt">Cliff's Delta {{ z.delta|floatformat:2 }}, Intervall {{ z.ki_unten|floatformat:2 }} bis {{ z.ki_oben|floatformat:2 }}{% if z.deutlich %}, deutlich{% endif %}</span>
-    </div>
-    {% endif %}
-  </li>
+  {% for z in ergebnis.zeilen|slice:":6" %}{% include "tracking/_vergleich_zeile.html" %}
   {% empty %}
   <li class="leer-hinweis">Für kein Merkmal gibt es genug Werte.</li>
   {% endfor %}
 </ul>
+{% if ergebnis.zeilen|length > 6 %}
+<details class="mehr">
+  <summary>Alle {{ ergebnis.zeilen|length }} Merkmale zeigen</summary>
+  <ul class="vergleich">{% for z in ergebnis.zeilen|slice:"6:" %}{% include "tracking/_vergleich_zeile.html" %}{% endfor %}</ul>
+</details>
+{% endif %}
 {% endif %}
 
 <h2 class="abschnitt">2 · Korrelationen</h2>
@@ -81,23 +70,26 @@
 {% elif korr %}
 <p class="klein">Rangkorrelation (Spearman) jedes Merkmals mit {{ ziel_label }} über {{ korr.n }} Tage. Der Balken zeigt das 95-%-Intervall von −1 bis +1, die Linie in der Mitte ist 0. Nur ab |r| ≥ 0,3 gilt ein Zusammenhang als Hypothese.</p>
 <ul class="korr">
-  {% for z in korr.zeilen %}
-  <li{% if not z.hypothese %} class="leise"{% endif %}>
-    <p class="korr-label">{{ z.label }}</p>
-    <span class="korr-r">{{ z.r|floatformat:"+2" }}</span>
-    {% if z.ki %}<div class="ki{% if not z.hypothese %} leise{% endif %}" role="img" aria-label="Intervall {{ z.ki_unten|floatformat:2 }} bis {{ z.ki_oben|floatformat:2 }}"><span class="ki-balken" style="left:{{ z.ki.links|safe }}%;width:{{ z.ki.breite|safe }}%"></span><span class="ki-punkt" style="left:{{ z.ki.punkt|safe }}%"></span></div>{% else %}<span></span>{% endif %}
-    <div class="korr-badges">{% if z.hypothese %}<span class="badge">Hypothese</span>{% endif %}{% if z.bh_treffer %}<span class="badge neutral" title="Bleibt auch nach der Korrektur für Mehrfachtests (Benjamini-Hochberg, q = 0,1) ein Treffer.">FDR-fest</span>{% endif %}<span class="badge neutral">{{ z.n }} Tage</span></div>
-  </li>
+  {% for z in korr.zeilen|slice:":6" %}{% include "tracking/_korr_zeile.html" %}
   {% empty %}
   <li class="leer-hinweis">Für kein Merkmal gibt es genug Werte.</li>
   {% endfor %}
 </ul>
+{% if korr.zeilen|length > 6 %}
+<details class="mehr">
+  <summary>Alle {{ korr.zeilen|length }} Korrelationen zeigen</summary>
+  <ul class="korr">{% for z in korr.zeilen|slice:"6:" %}{% include "tracking/_korr_zeile.html" %}{% endfor %}</ul>
+</details>
+{% endif %}
+<details class="mehr">
+<summary>Wie das gerechnet ist</summary>
 <ol class="fussnoten">
   <li>Wochentagseffekte sind vorher herausgerechnet (Mittel je Wochentag abgezogen), bei Merkmal und {{ ziel_label }}.</li>
   <li>Mehrfachtest: Bei vielen Merkmalen fällt zufällig einiges auf. Die Permutations-p-Werte werden deshalb mit Benjamini-Hochberg (q = 0,1) korrigiert; „FDR-fest“ heißt, der Treffer übersteht das (FDR = erwarteter Anteil falscher Treffer).</li>
   <li>Autokorrelation: Benachbarte Tage ähneln sich{% if korr.lag1 is not None %}; Lag 1 von {{ ziel_label }} ist {{ korr.lag1|floatformat:2 }}{% endif %}. Deshalb nutzt das Intervall Blöcke von 5 Tagen{% if korr.n_eff < korr.n %}, und die effektive Stichprobe ist nur etwa {{ korr.n_eff|floatformat:0 }} statt {{ korr.n }} Tage{% else %}. Effektive Stichprobe: {{ korr.n_eff|floatformat:0 }} Tage{% endif %}.</li>
   <li>Ein Zusammenhang ist keine Ursache. Prüfe eine Hypothese mit einem Experiment.</li>
 </ol>
+</details>
 {% endif %}
 
 <h2 class="abschnitt">3 · Mehrfachmodell</h2>

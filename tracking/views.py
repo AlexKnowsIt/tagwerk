@@ -57,12 +57,12 @@ WASSER_ZIEL_ML = 2000  # Tagesziel für den Fortschrittsring auf „Jetzt“
 def manifest(request):
     return JsonResponse(
         {
-            "name": "Zeiterfassung",
-            "short_name": "Zeit",
+            "name": "Tagwerk",
+            "short_name": "Tagwerk",
             "start_url": "/",
             "display": "standalone",
-            "theme_color": "#1f4e8c",
-            "background_color": "#f6f7f9",
+            "theme_color": "#5b47e0",
+            "background_color": "#f5f5f8",
             "lang": "de",
             "icons": [
                 {
