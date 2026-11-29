@@ -302,6 +302,9 @@ Grundlage für Methoden, Befunde und Experiment-Vorlagen ist `docs/forschung.md`
   Zuweisung (Intention-to-treat), als Nebenergebnis ohne Tage mit „nicht eingehalten“ (ohne p).
   Das Ergebnis erscheint erst nach dem Ende. ABAB hat nur zwei zulässige Zuweisungen (ABAB,
   BABA): p ist immer 1 (beide Zuweisungen sind Treffer), die App sagt das offen und beschreibt nur.
+- Kleinstes erreichbares p (`statistik.kleinstes_p`) steht vor dem Start im Formular. Tageweise
+  wird es exakt über die Ränge gezählt, weil der Median Bindungen erzeugt (8 Tage: 0,057, also nie
+  p ≤ 0,05; 10 Tage: 0,048). Erreicht ein Design 0,05 nicht, warnt das Formular.
 - Plan-Faktor (`plan.plan_faktor`): Median Ist/Plan je Kategorie-Art der letzten 28 Tage mit
   mindestens 5 Plantagen; auf der Plan-Seite, als Hinweis „Realistisch: …“ im Planblock-Dialog,
   in der API (GET plan) und im MCP.

@@ -1,8 +1,10 @@
 """Phase 3b und Rest von Phase 5: Experimente, Plan-Faktor, nachgetragen, Schlafzeiten."""
 
 import io
+import itertools
 import json
 import random
+import statistics
 from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
@@ -986,7 +988,8 @@ def test_demodaten_experimente_plan_und_schlaf(monkeypatch):
 def test_kleinstes_p_je_design():
     assert statistik.kleinstes_p("abab", 28, 7) == 1.0
     assert statistik.kleinstes_p("bloecke", 56, 7) == pytest.approx(2 / 70)
-    assert statistik.kleinstes_p("tageweise", 20, 1) == pytest.approx(2 / 184756)
+    assert statistik.kleinstes_p("tageweise", 8, 1) == pytest.approx(4 / 70)  # nie p < 0,05
+    assert statistik.kleinstes_p("tageweise", 10, 1) == pytest.approx(12 / 252)
     assert statistik.kleinstes_p("bloecke", 30, 7) is None
 
 
@@ -1006,6 +1009,14 @@ def test_experiment_formular_zeigt_kleinstes_p_und_abab_warnung(client):
     assert (
         client.get(reverse("experiment_design_hinweis"), {"design": "abab"}).content.strip() == b""
     )
+    acht_tage = client.get(
+        reverse("experiment_design_hinweis"), {"design": "tageweise", "dauer_tage": "8"}
+    ).content.decode()
+    assert "0,057" in acht_tage and "Damit kann der Test nichts bestätigen" in acht_tage
+    zehn_tage = client.get(
+        reverse("experiment_design_hinweis"), {"design": "tageweise", "dauer_tage": "10"}
+    ).content.decode()
+    assert "0,048" in zehn_tage and "nichts bestätigen" not in zehn_tage
 
 
 def _getrennte_werte(z, seed=7):
@@ -1026,8 +1037,34 @@ def test_kleinstes_p_stimmt_mit_echtem_test_bei_maximaler_trennung(design, dauer
     assert test["p_min"] == pytest.approx(test["p"])
 
 
+def _kleinstes_p_durchprobiert(m, versuche=200):
+    """Kleinstes p über viele Wertefolgen, je mit allen tageweisen Zuweisungen (nur kleine m)."""
+    zufall = random.Random(3)
+    teilmengen = [set(s) for s in itertools.combinations(range(m), m // 2)]
+    bestes = 1.0
+    for _ in range(versuche):
+        werte = sorted(zufall.random() ** zufall.choice([0.2, 1, 5]) for _ in range(m))
+        diffs = [
+            abs(
+                statistics.median(werte[i] for i in s)
+                - statistics.median(werte[i] for i in range(m) if i not in s)
+            )
+            for s in teilmengen
+        ]
+        groesste = max(diffs) - 1e-12
+        bestes = min(bestes, sum(d >= groesste for d in diffs) / len(diffs))
+    return bestes
+
+
+@pytest.mark.parametrize("dauer", range(4, 12))
+def test_kleinstes_p_tageweise_exakt(dauer):
+    assert statistik.kleinstes_p("tageweise", dauer, 1) == pytest.approx(
+        _kleinstes_p_durchprobiert(dauer)
+    )
+
+
 @pytest.mark.parametrize("dauer", [8, 10, 12])
-def test_kleinstes_p_tageweise_ist_untergrenze(dauer):
+def test_kleinstes_p_tageweise_mit_echtem_test(dauer):
     z = experimente.zuweisung("tageweise", dauer, 1, random.Random(4))
     test = statistik.randomisierungstest(_getrennte_werte(z), z, "tageweise", 1)
-    assert test["p"] >= statistik.kleinstes_p("tageweise", dauer, 1) - 1e-12
+    assert test["p"] == pytest.approx(statistik.kleinstes_p("tageweise", dauer, 1))
